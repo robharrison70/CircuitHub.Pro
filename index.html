@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hobbyist Electronics Calculator</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; background: #f4f4f4; }
+        h1, h2 { text-align: center; color: #333; }
+        .calculator { background: white; padding: 20px; margin: 20px 0; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        label { display: block; margin: 10px 0 5px; font-weight: bold; }
+        input, select { width: 100%; padding: 8px; margin-bottom: 10px; box-sizing: border-box; }
+        button { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        #result { font-size: 1.2em; font-weight: bold; color: #28a745; margin-top: 10px; }
+        .projects { background: #e9ecef; padding: 15px; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <h1>Hobbyist Electronics Calculator</h1>
+
+    <div class="calculator">
+        <h2>Ohm's Law &amp; Voltage</h2>
+        <label>Voltage (V):</label><input type="number" id="voltage" oninput="calculateOhms()">
+        <label>Current (A):</label><input type="number" step="0.001" id="current" oninput="calculateOhms()">
+        <label>Resistance (Ω):</label><input type="number" id="resistance" oninput="calculateOhms()">
+        <label>Power (W):</label><input type="number" id="power" readonly>
+        <div id="ohmsResult"></div>
+    </div>
+
+    <div class="calculator">
+        <h2>Resistor Color Code (4-band)</h2>
+        <label>Band 1:</label>
+        <select id="band1" onchange="calculateResistor()">
+            <option value="0">Black</option><option value="1">Brown</option><option value="2">Red</option>
+            <option value="3">Orange</option><option value="4">Yellow</option><option value="5">Green</option>
+            <option value="6">Blue</option><option value="7">Violet</option><option value="8">Grey</option>
+            <option value="9">White</option>
+        </select>
+        <label>Band 2:</label>
+        <select id="band2" onchange="calculateResistor()">
+            <option value="0">Black</option><option value="1">Brown</option><option value="2">Red</option>
+            <option value="3">Orange</option><option value="4">Yellow</option><option value="5">Green</option>
+            <option value="6">Blue</option><option value="7">Violet</option><option value="8">Grey</option>
+            <option value="9">White</option>
+        </select>
+        <label>Multiplier:</label>
+        <select id="multiplier" onchange="calculateResistor()">
+            <option value="1">Black (×1)</option><option value="10">Brown (×10)</option><option value="100">Red (×100)</option>
+            <option value="1000">Orange (×1k)</option><option value="10000">Yellow (×10k)</option>
+            <option value="100000">Green (×100k)</option><option value="1000000">Blue (×1M)</option>
+            <option value="0.1">Gold (×0.1)</option><option value="0.01">Silver (×0.01)</option>
+        </select>
+        <label>Tolerance:</label>
+        <select id="tolerance" onchange="calculateResistor()">
+            <option value="20">None (±20%)</option><option value="10">Silver (±10%)</option>
+            <option value="5">Gold (±5%)</option><option value="1">Brown (±1%)</option>
+        </select>
+        <div id="resistorResult"></div>
+    </div>
+
+    <div class="calculator">
+        <h2>Battery Life</h2>
+        <label>Capacity (mAh):</label><input type="number" id="mah" oninput="calculateBattery()">
+        <label>Draw (mA):</label><input type="number" id="draw" oninput="calculateBattery()">
+        <label>Voltage (V):</label><input type="number" id="batteryV" oninput="calculateBattery()" value="3.7">
+        <div id="batteryResult"></div>
+    </div>
+
+    <div class="projects">
+        <h2>DIY Projects</h2>
+        <ul>
+            <li><a href="https://www.electronicsforu.com/category/electronics-projects/hardware-diy" target="_blank">1500+ Free Projects</a></li>
+            <li>LED Blinker: Use Ohm's calc for 330Ω resistor on 5V/20mA.</li>
+            <li>Battery Tester: Measure voltage drop under load.</li>
+        </ul>
+    </div>
+
+    <script>
+        function calculateOhms() {
+            const v = parseFloat(document.getElementById('voltage').value) || 0;
+            const i = parseFloat(document.getElementById('current').value) || 0;
+            const r = parseFloat(document.getElementById('resistance').value) || 0;
+            const resultDiv = document.getElementById('ohmsResult');
+            let html = '';
+            if (v && i && !r) html += `Resistance: ${ (v/i).toFixed(2) } Ω<br>`;
+            if (v && r && !i) html += `Current: ${ (v/r).toFixed(3) } A<br>`;
+            if (i && r && !v) html += `Voltage: ${ (i*r).toFixed(2) } V<br>`;
+            if (v && i) html += `Power: ${ (v*i).toFixed(2) } W`;
+            document.getElementById('power').value = (v * i).toFixed(2);
+            resultDiv.innerHTML = html;
+        }
+
+        function calculateResistor() {
+            const b1 = parseInt(document.getElementById('band1').value);
+            const b2 = parseInt(document.getElementById('band2').value);
+            const mult = parseFloat(document.getElementById('multiplier').value);
+            const tol = parseFloat(document.getElementById('tolerance').value);
+            const resistance = (b1 * 10 + b2) * mult;
+            const minR = resistance * (1 - tol / 100);
+            const maxR = resistance * (1 + tol / 100);
+            const divisor = resistance >= 1e6 ? 1e6 : resistance >= 1e3 ? 1e3 : 1;
+            const unit = resistance >= 1e6 ? 'MΩ' : resistance >= 1e3 ? 'kΩ' : 'Ω';
+            document.getElementById('resistorResult').innerHTML =
+                `Resistance: ${(resistance / divisor).toFixed(2)} ${unit} ±${tol}%<br>` +
+                `Range: ${(minR / divisor).toFixed(2)} – ${(maxR / divisor).toFixed(2)} ${unit}`;
+        }
+
+        function calculateBattery() {
+            const mah = parseFloat(document.getElementById('mah').value) || 0;
+            const draw = parseFloat(document.getElementById('draw').value) || 0;
+            const volts = parseFloat(document.getElementById('batteryV').value) || 3.7;
+            const wh = (mah * volts) / 1000;
+            const watts = (volts * draw) / 1000;
+            let html = '';
+            if (draw > 0) {
+                const hours = mah / draw;
+                html = `Hours: ${hours.toFixed(1)}h | Capacity: ${wh.toFixed(1)} Wh | Load: ${watts.toFixed(2)} W`;
+            } else {
+                html = `Capacity: ${wh.toFixed(1)} Wh`;
+            }
+            document.getElementById('batteryResult').innerHTML = html;
+        }
+
+        // Initialise resistor display on page load
+        calculateResistor();
+    </script>
+</body>
+</html>
